@@ -1,10 +1,28 @@
-# RAWNotes
+<div align="center">
+  <h1>RAWNotes</h1>
+  <p>A quiet space to read and write. Your notes stay in your browser.</p>
+  <p><strong><a href="https://greenkeewi.github.io/RAWNotes/">Open RAWNotes ↗</a></strong> &nbsp; · &nbsp; <a href="#editor-guide">Editor guide</a> &nbsp; · &nbsp; <a href="#run-locally">Run locally</a></p>
+</div>
 
-**Read and Write.**
+<a href="https://greenkeewi.github.io/RAWNotes/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/night.jpg">
+    <img width="100%" alt="A Kyoto travel note with a cherry blossom illustration, checklist, and walking itinerary in RAWNotes" src="docs/images/light.jpg">
+  </picture>
+</a>
 
-A quiet, local-first notebook for the browser. Open a page and start writing. Select a phrase to format it, type `/` to insert a block, or open the stack in the corner to switch notes.
+<p align="center"><a href="docs/images/light.jpg">Light mode</a> &nbsp; · &nbsp; <a href="docs/images/night.jpg">Dark mode</a></p>
 
-**[Run locally](#run-locally)** · **[Editor guide](#editor-guide)** · **[Storage](#where-notes-live)** · **[Development](#development)**
+## A closer look
+
+<p>
+  <img width="49%" src="docs/images/format.jpg" alt="The floating glass toolbar appears just above the selected words">
+  <img width="49%" src="docs/images/blocks.jpg" alt="The dark block menu offers insertion, duplication, movement, and deletion">
+</p>
+
+**Select a phrase** to bring the formatting tools to your cursor. **Right-click a block** to move, duplicate, or delete it. The controls disappear when you get back to writing.
+
+The screenshots show a sample travel journal. [Open the app](https://greenkeewi.github.io/RAWNotes/) to start with a blank page. Type `/` to explore the available blocks.
 
 ## Run locally
 
@@ -63,7 +81,11 @@ RAWNotes saves the notebook to IndexedDB in the current browser profile. Differe
 - [public/style.css](public/style.css) contains the editor layout, themes, and motion preferences.
 - [scripts/](scripts/) contains the static asset and local preview scripts.
 
-### Static hosting
+### GitHub Pages
+
+[The Pages workflow](.github/workflows/pages.yml) tests and builds each push to `main`, then publishes only `dist/`. To deploy a fork, select **GitHub Actions** in **Settings → Pages** and run **Publish RAWNotes** from the Actions tab.
+
+### Other static hosting
 
 Run `npm ci` and `npm run build`, then serve the contents of `dist/` over HTTPS. The build includes the font and UI assets. Each visitor gets their own browser-local notebook.
 

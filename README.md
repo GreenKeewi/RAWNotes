@@ -48,11 +48,20 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). The first visit starts with a blan
 | Rearrange a page     | Drag the six-dot handle beside a block.                                                   |
 | Duplicate or delete  | Right-click a block or click its handle. Right-click a list item to target just that row. |
 | Undo an edit         | Press **⌘ Z** or **Ctrl Z** while editing.                                                |
-| Export               | Open the stack and choose the download icon for Markdown.                                 |
+| Transfer notes | Open the stack → download icon → **Export all notes** or **Import all notes**. |
 
 The formatting bar sits above the first selected line. Near the top of the screen it moves below the selection. It follows scrolling and respects the system’s reduced-motion preference.
 
 Blocks include paragraphs, three heading levels, checklists, bulleted and numbered lists, quotes, code, dividers, and images.
+
+## Move your notebook
+
+1. In the original browser, open the stack in the top right and select the download icon. Choose **Export all notes**.
+2. Save the JSON file privately. It contains every note, including Trash, with rich text, images, favorites, and dates. If a linked image cannot be embedded, the export stops and tells you which note needs attention.
+3. In the destination browser, open the same menu and choose **Import all notes**. Select your file, check the counts, then choose **Merge notes**.
+4. Check a formatted note and an image before clearing the original browser. Repeating the import skips exact matches. If a note changed on either side, both versions are kept.
+
+The JSON file is unencrypted. Only import backups you trust. Use **Export current note as Markdown** for a readable copy of a single note.
 
 ## Where notes live
 
@@ -68,7 +77,7 @@ RAWNotes saves the notebook to IndexedDB in the current browser profile. Differe
 | Command          | Purpose                                                               |
 | ---------------- | --------------------------------------------------------------------- |
 | `npm start`      | Build and serve the app locally. Restart after changing source files. |
-| `npm test`       | Run toolbar geometry tests with Node’s test runner.                   |
+| `npm test`       | Run backup and toolbar geometry tests with Node’s test runner.                   |
 | `npm run build`  | Bundle the app and copy static assets into `dist/`.                   |
 | `npm run format` | Format project code and documentation with Prettier.                  |
 

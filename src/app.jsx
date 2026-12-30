@@ -5,7 +5,10 @@ import { closeHistory } from '@tiptap/pm/history'
 import { Selection } from '@tiptap/pm/state'
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { get, set } from 'idb-keyval'
+import Transfer from './Transfer'
+import { portableNotes } from './portableImages'
+import { mergeNotebook } from './backup.mjs'
+import { get, set, update } from 'idb-keyval'
 import { GlassCard } from './components/liquid-glass/glass-card'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -85,6 +88,38 @@ function App({ initial }) {
     [slash, setSlash] = useState(null),
     [highlighted, setHighlighted] = useState(0),
     [, refreshEditorState] = useState(0)
+  const [transferring, lockTransfer] = useState(false)
+  async function restore(backup) {
+    if (error) throw new Error('Save failed. Export your current notebook before importing.')
+    // Older notes may reference an image on the original host. Compare its
+    // portable form without changing the locally stored HTML.
+    const equivalents = new Map()
+    const incomingIds = new Set(backup.notes.map((n) => n.originalId || n.id))
+    for (const local of notes) {
+      if (
+        !incomingIds.has(local.originalId || local.id) ||
+        !/<img[^>]* src="(?!data:)/i.test(local.html)
+      )
+        continue
+      try {
+        const [portable] = await portableNotes([local])
+        equivalents.set(local.id, { original: local.html, portable: portable.html })
+      } catch {
+        // If the old host cannot serve the image, keep both versions.
+      }
+    }
+    let merged
+    await update(storageKey, (stored) => {
+      merged = mergeNotebook(stored || { notes, id, dark }, backup, equivalents)
+      return merged.notebook
+    })
+    const notebook = merged.notebook
+    setNotes(notebook.notes)
+    setDark(notebook.dark)
+    if (notebook.id !== id) main.current.scrollTop = 0
+    setCurrentId(notebook.id)
+    return merged
+  }
   const currentNote = notes.find((a) => a.id === id),
     main = useRef(),
     file = useRef(),
@@ -252,6 +287,10 @@ function App({ initial }) {
   }
   useEffect(() => {
     function key(e) {
+      if (transferring) {
+        e.preventDefault()
+        return
+      }
       const k = e.key.toLowerCase()
       if (k === 'escape') {
         setMenu('')
@@ -296,9 +335,10 @@ function App({ initial }) {
     .filter(
       (a) =>
         !a.trash &&
-        (a.title + ' ' + a.tag + ' ' + a.html.replace(/<[^>]*>/g, ' '))
-          .toLowerCase()
-          .includes(q.toLowerCase()),
+        (!q ||
+          (a.title + ' ' + a.tag + ' ' + a.html.replace(/<[^>]*>/g, ' '))
+            .toLowerCase()
+            .includes(q.toLowerCase())),
     )
   const blockMenu = (
     <>
@@ -427,7 +467,7 @@ function App({ initial }) {
     setMenu('')
     setSlash(null)
   }
-  const showing = ['Search', 'Trash'].includes(menu)
+  const showing = ['Search', 'Trash', 'Transfer'].includes(menu)
   return (
     <div
       className="app"
@@ -446,6 +486,7 @@ function App({ initial }) {
           from="top"
           open={showing}
           onOpenChange={(v) => {
+            if (transferring) return
             if (v) {
               setQuery('')
               setMenu('Search')
@@ -463,7 +504,17 @@ function App({ initial }) {
             aria-label="Notes"
             finalFocus={false}
           >
-            {menu === 'Trash' ? (
+            {menu === 'Transfer' ? (
+              <Transfer
+                notes={notes}
+                id={id}
+                dark={dark}
+                back={() => toggle('Search')}
+                markdown={exportMarkdown}
+                restore={restore}
+                lock={lockTransfer}
+              />
+            ) : menu === 'Trash' ? (
               <div key="trash" className="pane">
                 <Button t="Back to notes" fn={() => toggle('Search')}>
                   ‹　Notes
@@ -520,7 +571,7 @@ function App({ initial }) {
                     on={currentNote.star}
                     fn={() => patch({ star: !currentNote.star })}
                   />
-                  <Button i={Download} t="Export Markdown" fn={exportMarkdown} />
+                  <Button i={Download} t="Import / export notes" fn={() => setMenu('Transfer')} />
                   <Button
                     i={dark ? Sun : Moon}
                     t={dark ? 'Light mode' : 'Dark mode'}
@@ -535,6 +586,7 @@ function App({ initial }) {
         </GlassPopover>
       </header>
       <main
+        inert={transferring}
         ref={main}
         onScroll={(e) => {
           setSlash(null)

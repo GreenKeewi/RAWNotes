@@ -813,3 +813,34 @@ main.scrolling .drag-handle,
     translate: 0 -10px;
   }
 }
+.palette .transfer {
+  max-height: 70dvh;
+  overflow: auto;
+}
+.transfer button {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 13px;
+  height: 41px;
+  font-size: 14px;
+}
+.transfer button:first-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+.transfer button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.transfer p {
+  padding: 6px 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.transfer p[role='status'] {
+  color: inherit;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}

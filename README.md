@@ -1,4 +1,6 @@
-# Folio
+# RAWNotes
+
+**Read and Write.**
 
 A quiet, local-first notebook for the browser. Open a page and start writing. Select a phrase to format it, type `/` to insert a block, or open the stack in the corner to switch notes.
 
@@ -9,8 +11,8 @@ A quiet, local-first notebook for the browser. Open a page and start writing. Se
 Use Node.js 22 or newer and npm. The reference build uses Node.js 24.
 
 ```sh
-git clone https://github.com/GreenKeewi/folio.git
-cd folio
+git clone https://github.com/GreenKeewi/RAWNotes.git
+cd RAWNotes
 npm ci
 npm start
 ```
@@ -36,7 +38,7 @@ Blocks include paragraphs, three heading levels, checklists, bulleted and number
 
 ## Where notes live
 
-Folio saves the notebook to IndexedDB in the current browser profile. Different origins have separate notebooks, including `localhost` and `127.0.0.1`. Use the same address each time.
+RAWNotes saves the notebook to IndexedDB in the current browser profile. Different origins have separate notebooks, including `localhost` and `127.0.0.1`. Use the same address each time.
 
 - Clearing site data removes local notes. Export important notes before switching devices or clearing storage.
 - Markdown export covers one note at a time. It does not preserve every visual style or notebook setting.

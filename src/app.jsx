@@ -64,6 +64,8 @@ import {
   GlassButtonGroup,
   GlassButtonGroupItem,
 } from './components/liquid-glass/glass-button-group'
+// Keep the original key so existing notebooks survive the rename.
+const storageKey = 'folio-v1'
 const seed = [note()]
 function Button({ i: I, t, fn, on, children, cl = '' }) {
   return (
@@ -177,9 +179,9 @@ function App({ initial }) {
   }
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
-    document.title = (currentNote.title || 'Untitled') + ' — Folio'
+    document.title = (currentNote.title || 'Untitled') + ' — RAWNotes'
     const r = ++rev.current
-    set('folio-v1', { notes, id, dark })
+    set(storageKey, { notes, id, dark })
       .then(() => {
         if (rev.current === r) {
           setError(false)
@@ -735,10 +737,10 @@ function Glass({ cl, children, ...props }) {
     </GlassCard>
   )
 }
-get('folio-v1')
+get(storageKey)
   .then((data) =>
     createRoot(document.querySelector('#root')).render(
       <App initial={data || { notes: seed, id: seed[0].id, dark: false }} />,
     ),
   )
-  .catch(() => (document.body.textContent = 'Enable browser storage to open Folio.'))
+  .catch(() => (document.body.textContent = 'Enable browser storage to open RAWNotes.'))

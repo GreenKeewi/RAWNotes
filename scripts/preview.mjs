@@ -7,4 +7,4 @@ const { port } = await server.serve({
   host: '127.0.0.1',
   port: Number(process.env.PORT || process.env.npm_config_port || 4173),
 })
-console.log('Folio is running at http://127.0.0.1:' + port)
+console.log('RAWNotes is running at http://127.0.0.1:' + port)
